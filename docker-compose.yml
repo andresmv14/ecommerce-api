@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ecommerce
+      POSTGRES_PASSWORD: ecommerce
+      POSTGRES_DB: ecommerce
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # La API aplica migraciones al arrancar: sin esperar a que Postgres acepte
+    # conexiones, el primer despliegue fallaría en la mitad de los intentos.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce -d ecommerce"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://ecommerce:ecommerce@db:5432/ecommerce?sslmode=disable
+      # Sin secreto no arranca. Se define en .env (ver .env.example).
+      JWT_SECRET: ${JWT_SECRET:?falta JWT_SECRET, cópialo de .env.example}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

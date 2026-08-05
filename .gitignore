@@ -1,0 +1,9 @@
+# Secretos
+.env
+
+# Binarios y artefactos locales
+/bin/
+coverage.out
+
+# Datos de Postgres si se monta el volumen en el árbol del proyecto
+/pgdata/
